@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Man vs tRUCK - CR7 EDITION</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Black Ops One', sans-serif;
+            background: #000;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            touch-action: none;
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            background: linear-gradient(135deg, #000 0%, #1a0000 100%);
+            z-index: 1000;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        #startScreen h1 {
+            font-size: clamp(60px, 15vw, 150px);
+            color: #fff;
+            text-shadow: 0 0 50px rgba(255,0,0,1);
+            margin: clamp(20px, 5vw, 40px) 0 clamp(10px, 3vw, 20px);
+            letter-spacing: 15px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .creator {
+            font-size: clamp(14px, 3vw, 24px);
+            color: #666;
+            margin: clamp(15px, 4vw, 20px) 0;
+            letter-spacing: 6px;
+        }
+
+        .subtitle {
+            font-size: clamp(24px, 5vw, 42px);
+            color: #ffaa00;
+            margin: clamp(15px, 4vw, 30px) 0 clamp(10px, 3vw, 20px);
+            letter-spacing: 10px;
+        }
+
+        #characterSelect {
+            display: flex;
+            flex-wrap: wrap;
+            gap: clamp(20px, 5vw, 60px);
+            margin-top: clamp(20px, 5vw, 50px);
+            justify-content: center;
+            padding: 0 20px;
+        }
+
+        .character-card {
+            background: rgba(0,0,0,0.8);
+            border: 5px solid #666;
+            border-radius: 20px;
+            padding: clamp(20px, 4vw, 40px) clamp(15px, 3vw, 30px);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            width: clamp(200px, 40vw, 280px);
+            max-width: 90vw;
+        }
+
+        .character-card:hover {
+            transform: scale(1.1);
+            border-color: #fff;
+            box-shadow: 0 0 50px rgba(255,255,255,0.5);
+        }
+
+        .character-card.selected {
+            border: 5px solid #00ff00;
+            box-shadow: 0 0 60px rgba(0,255,0,1);
+            transform: scale(1.15);
+        }
+
+        .character-preview {
+            width: 150px;
+            height: 180px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .jersey {
+            width: 100%;
+            height: 120px;
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+
+        .jersey.white {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+            border: 3px solid #ffd700;
+        }
+
+        .jersey.portugal {
+            background: linear-gradient(135deg, #d60013 0%, #b00010 100%);
+            border: 3px solid #006600;
+        }
+
+        .jersey.argentina {
+            background: linear-gradient(135deg, #5dade2 0%, #3498db 100%);
+            border: 3px solid #ffffff;
+        }
+
+        .jersey.blue {
+            background: linear-gradient(135deg, #5dade2 0%, #3498db 100%);
+            border: 3px solid #ffffff;
+        }
+
+        .jersey.france {
+            background: linear-gradient(135deg, #0055a4 0%, #003d82 100%);
+            border: 3px solid #ef4135;
+        }
+
+        .jersey.brazil {
+            background: linear-gradient(135deg, #ffdf00 0%, #ffd700 100%);
+            border: 3px solid #009c3b;
+        }
+
+        .jersey.atletico {
+            background: linear-gradient(135deg, #ce3524 0%, #b02a1a 100%);
+            border: 3px solid #ffffff;
+        }
+
+        .jersey .number {
+            position: absolute;
+            font-size: 80px;
+            font-weight: 900;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Black Ops One', sans-serif;
+            text-shadow: 3px 3px 8px rgba(0,0,0,0.5);
+        }
+
+        .jersey.white .number {
+            color: #ffd700;
+        }
+
+        .jersey.portugal .number {
+            color: #ffd700;
+        }
+
+        .jersey.argentina .number {
+            color: #ffffff;
+        }
+
+        .jersey.blue .number {
+            color: #ffffff;
+        }
+
+        .jersey.france .number {
+            color: #ffffff;
+        }
+
+        .jersey.brazil .number {
+            color: #009c3b;
+        }
+
+        .jersey.atletico .number {
+            color: #ffffff;
+        }
+
+        .character-card h3 {
+            font-size: 36px;
+            color: #fff;
+            margin: 15px 0 5px;
+            letter-spacing: 3px;
+        }
+
+        .character-card .team {
+            font-size: 20px;
+            color: #888;
+            letter-spacing: 2px;
+        }
+
+        #selectRonaldo:hover h3,
+        #selectRonaldo.selected h3 {
+            color: #d60013;
+        }
+
+        #selectMessi:hover h3,
+        #selectMessi.selected h3 {
+            color: #5dade2;
+        }
+
+        #selectMbappe:hover h3,
+        #selectMbappe.selected h3 {
+            color: #0055a4;
+        }
+
+        #selectNeymar:hover h3,
+        #selectNeymar.selected h3 {
+            color: #ffdf00;
+        }
+
+        #selectMaradona:hover h3,
+        #selectMaradona.selected h3 {
+            color: #5dade2;
+        }
+
+        #selectJulian:hover h3,
+        #selectJulian.selected h3 {
+            color: #ce3524;
+        }
+
+        #startBtn {
+            margin: clamp(30px, 8vw, 60px) 0 clamp(40px, 10vw, 80px) 0;
+            padding: clamp(15px, 4vw, 30px) clamp(40px, 10vw, 90px);
+            font-size: clamp(28px, 7vw, 52px);
+            background: linear-gradient(135deg, #ff0000, #aa0000);
+            color: #fff;
+            border: clamp(4px, 1vw, 8px) solid #fff;
+            border-radius: 12px;
+            cursor: pointer;
+            letter-spacing: 10px;
+            box-shadow: 0 0 60px rgba(255,0,0,1);
+            transition: transform 0.2s;
+        }
+
+        #startBtn:hover {
+            transform: scale(1.15);
+        }
+
+        #startBtn:active {
+            transform: scale(1.05);
+        }
+
+        #hud {
+            position: absolute;
+            top: clamp(8px, 2vw, 40px);
+            left: clamp(8px, 2vw, 40px);
+            color: #fff;
+            font-size: clamp(14px, 4vw, 56px);
+            z-index: 100;
+            background: rgba(0,0,0,0.7);
+            padding: clamp(6px, 2vw, 25px) clamp(10px, 3vw, 50px);
+            border-radius: clamp(6px, 1.5vw, 20px);
+            border: clamp(2px, 0.4vw, 5px) solid #ff0000;
+            box-shadow: 0 0 30px rgba(255,0,0,0.8);
+            text-shadow: 0 0 20px rgba(255,0,0,1);
+            letter-spacing: clamp(1px, 0.5vw, 6px);
+        }
+
+        #speedometer {
+            position: absolute;
+            top: clamp(8px, 2vw, 40px);
+            right: clamp(8px, 2vw, 40px);
+            color: #00ff00;
+            font-size: clamp(14px, 4vw, 56px);
+            z-index: 100;
+            background: rgba(0,0,0,0.7);
+            padding: clamp(6px, 2vw, 25px) clamp(10px, 3vw, 50px);
+            border-radius: clamp(6px, 1.5vw, 20px);
+            border: clamp(2px, 0.4vw, 5px) solid #00ff00;
+            box-shadow: 0 0 30px rgba(0,255,0,0.8);
+            text-shadow: 0 0 20px rgba(0,255,0,1);
+            letter-spacing: clamp(1px, 0.5vw, 6px);
+            transition: all 0.3s;
+        }
+
+        #pauseBtn {
+            position: absolute;
+            top: clamp(10px, 3vw, 45px);
+            right: clamp(90px, 20vw, 280px);
+            width: clamp(40px, 10vw, 70px);
+            height: clamp(40px, 10vw, 70px);
+            font-size: clamp(20px, 6vw, 36px);
+            background: rgba(255,255,255,0.15);
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            color: #fff;
+            cursor: pointer;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+            font-family: Arial, sans-serif;
+        }
+
+        #pauseBtn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+
+        #pauseBtn:active {
+            transform: scale(0.95);
+        }
+
+        #pauseScreen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 2000;
+            background: rgba(0,0,0,0.95);
+            padding: clamp(40px, 10vw, 80px) clamp(50px, 15vw, 120px);
+            border-radius: clamp(15px, 3vw, 25px);
+            border: clamp(4px, 1vw, 8px) solid #ffaa00;
+            box-shadow: 0 0 100px rgba(255,170,0,1);
+            display: none;
+            max-width: 90vw;
+        }
+
+        #pauseScreen h2 {
+            font-size: clamp(50px, 12vw, 100px);
+            color: #ffaa00;
+            margin-bottom: clamp(30px, 8vw, 50px);
+            text-shadow: 0 0 50px rgba(255,170,0,1);
+            letter-spacing: clamp(4px, 2vw, 10px);
+        }
+
+        #pauseScreen button {
+            margin: clamp(10px, 3vw, 20px);
+            padding: clamp(12px, 3vw, 24px) clamp(30px, 8vw, 70px);
+            font-size: clamp(22px, 5vw, 42px);
+            font-family: 'Black Ops One', sans-serif;
+            border: clamp(3px, 0.8vw, 6px) solid #fff;
+            border-radius: clamp(8px, 2vw, 12px);
+            cursor: pointer;
+            letter-spacing: clamp(2px, 0.8vw, 6px);
+            transition: all 0.2s;
+        }
+
+        #resumeBtn {
+            background: linear-gradient(135deg, #00ff00, #00aa00);
+            color: #000;
+            box-shadow: 0 0 40px rgba(0,255,0,0.8);
+        }
+
+        #resumeBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 60px rgba(0,255,0,1);
+        }
+
+        #quitBtn {
+            background: linear-gradient(135deg, #ff0000, #aa0000);
+            color: #fff;
+            box-shadow: 0 0 40px rgba(255,0,0,0.8);
+        }
+
+        #quitBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 60px rgba(255,0,0,1);
+        }
+
+        #pauseScreen button:active {
+            transform: scale(0.95);
+        }
+
+        #trophyCounter {
+            position: absolute;
+            top: clamp(8px, 2vw, 40px);
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffd700;
+            font-size: clamp(14px, 4vw, 56px);
+            z-index: 100;
+            background: rgba(0,0,0,0.7);
+            padding: clamp(6px, 2vw, 25px) clamp(10px, 3vw, 50px);
+            border-radius: clamp(6px, 1.5vw, 20px);
+            border: clamp(2px, 0.4vw, 5px) solid #ffd700;
+            box-shadow: 0 0 30px rgba(255,215,0,0.8);
+            text-shadow: 0 0 20px rgba(255,215,0,1);
+            letter-spacing: clamp(1px, 0.5vw, 6px);
+        }
+
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 1000;
+            background: rgba(0,0,0,0.95);
+            padding: clamp(40px, 10vw, 90px) clamp(50px, 15vw, 160px);
+            border-radius: clamp(15px, 3vw, 25px);
+            border: clamp(4px, 1vw, 10px) solid #ff0000;
+            box-shadow: 0 0 120px rgba(255,0,0,1);
+            display: none;
+            max-width: 90vw;
+        }
+
+        #gameOver h2 {
+            font-size: clamp(50px, 12vw, 110px);
+            color: #ff0000;
+            margin-bottom: clamp(20px, 5vw, 35px);
+            text-shadow: 0 0 60px rgba(255,0,0,1);
+            letter-spacing: clamp(4px, 2vw, 12px);
+        }
+
+        #gameOver p {
+            font-size: clamp(22px, 5vw, 44px);
+            margin: clamp(15px, 4vw, 30px) 0;
+            color: #fff;
+            letter-spacing: clamp(2px, 1vw, 5px);
+        }
+
+        #gameOver .trophies {
+            font-size: clamp(26px, 6vw, 50px);
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255,215,0,1);
+        }
+
+        #restartBtn {
+            margin-top: clamp(25px, 6vw, 55px);
+            padding: clamp(14px, 4vw, 28px) clamp(35px, 10vw, 80px);
+            font-size: clamp(24px, 6vw, 46px);
+            background: linear-gradient(135deg, #00ff00, #00aa00);
+            color: #000;
+            border: clamp(4px, 1vw, 8px) solid #fff;
+            border-radius: clamp(8px, 2vw, 12px);
+            cursor: pointer;
+            letter-spacing: clamp(3px, 1vw, 8px);
+            box-shadow: 0 0 60px rgba(0,255,0,1);
+            transition: transform 0.2s;
+        }
+
+        #restartBtn:hover {
+            transform: scale(1.15);
+        }
+
+        #restartBtn:active {
+            transform: scale(1.05);
+        }
+
+        /* CONTROLES MÓVILES */
+        #mobileControls {
+            position: fixed;
+            bottom: clamp(20px, 5vw, 50px);
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            gap: clamp(20px, 8vw, 50px);
+            z-index: 100;
+            align-items: center;
+        }
+
+        .vertical-controls {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(10px, 3vw, 20px);
+            align-items: center;
+        }
+
+        .mobile-btn {
+            width: clamp(80px, 20vw, 120px);
+            height: clamp(80px, 20vw, 120px);
+            font-size: clamp(40px, 10vw, 60px);
+            background: rgba(255,255,255,0.2);
+            border: clamp(3px, 1vw, 5px) solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            color: #fff;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .mobile-btn.jump-btn {
+            background: rgba(0,255,0,0.3);
+            border-color: rgba(0,255,0,0.7);
+            font-size: clamp(50px, 12vw, 70px);
+            box-shadow: 0 0 20px rgba(0,255,0,0.5);
+        }
+
+        .mobile-btn.crouch-btn {
+            background: rgba(255,165,0,0.3);
+            border-color: rgba(255,165,0,0.7);
+            font-size: clamp(50px, 12vw, 70px);
+            box-shadow: 0 0 20px rgba(255,165,0,0.5);
+        }
+
+        .mobile-btn:active {
+            background: rgba(255,255,255,0.4);
+            transform: scale(0.95);
+        }
+
+        .mobile-btn.jump-btn:active {
+            background: rgba(0,255,0,0.5);
+            box-shadow: 0 0 30px rgba(0,255,0,0.8);
+        }
+
+        .mobile-btn.crouch-btn:active {
+            background: rgba(255,165,0,0.5);
+            box-shadow: 0 0 30px rgba(255,165,0,0.8);
+        }
+
+        /* CONTROLES MÓVILES - TAMAÑO MEDIANO */
+        #mobileControls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            gap: 25px;
+            z-index: 100;
+            align-items: center;
+        }
+
+        .vertical-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .mobile-btn {
+            width: 70px;
+            height: 70px;
+            font-size: 32px;
+            background: rgba(255,255,255,0.15);
+            border: 3px solid rgba(255,255,255,0.4);
+            border-radius: 50%;
+            color: #fff;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            touch-action: manipulation;
+            user-select: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .mobile-btn.jump-btn {
+            background: rgba(0,255,0,0.25);
+            border-color: rgba(0,255,0,0.6);
+            font-size: 38px;
+            box-shadow: 0 0 15px rgba(0,255,0,0.4);
+        }
+
+        .mobile-btn.crouch-btn {
+            background: rgba(255,165,0,0.25);
+            border-color: rgba(255,165,0,0.6);
+            font-size: 38px;
+            box-shadow: 0 0 15px rgba(255,165,0,0.4);
+        }
+
+        .mobile-btn:active {
+            background: rgba(255,255,255,0.35);
+            transform: scale(0.92);
+        }
+
+        .mobile-btn.jump-btn:active {
+            background: rgba(0,255,0,0.45);
+            box-shadow: 0 0 25px rgba(0,255,0,0.7);
+        }
+
+        .mobile-btn.crouch-btn:active {
+            background: rgba(255,165,0,0.45);
+            box-shadow: 0 0 25px rgba(255,165,0,0.7);
+        }
+
+        /* Mostrar controles solo en móviles/tablets */
+        @media (max-width: 1024px) and (pointer: coarse), (max-width: 768px) {
+            #mobileControls {
+                display: flex;
+            }
+        }
+
+        /* Ajustes adicionales para pantallas pequeñas */
+        @media (max-width: 768px) {
+            #characterSelect {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .character-card {
+                width: 80vw;
+                max-width: 300px;
+            }
+
+            #trophyCounter {
+                top: clamp(90px, 15vw, 120px);
+                font-size: clamp(20px, 5vw, 40px);
+            }
+            
+            /* HUD más compacto en móviles */
+            #hud, #speedometer {
+                font-size: 18px;
+                padding: 8px 15px;
+                top: 5px;
+            }
+            
+            #hud {
+                left: 5px;
+            }
+            
+            #speedometer {
+                right: 5px;
+            }
+        }
+
+        /* Para pantallas muy pequeñas */
+        @media (max-width: 480px) {
+            #hud, #speedometer, #trophyCounter {
+                font-size: 14px !important;
+                padding: 5px 10px !important;
+                border-width: 2px !important;
+            }
+            
+            #trophyCounter {
+                top: 60px !important;
+            }
+        }
+
+        /* Orientación horizontal en móviles */
+        @media (max-width: 768px) and (orientation: landscape) {
+            #startScreen h1 {
+                font-size: clamp(40px, 10vw, 80px);
+                margin-bottom: 10px;
+            }
+
+            .subtitle {
+                font-size: clamp(18px, 4vw, 28px);
+                margin-top: 10px;
+            }
+
+            #characterSelect {
+                margin-top: 20px;
+                gap: 30px;
+            }
+
+            .character-card {
+                padding: 15px 20px;
+            }
+
+            .creator {
+                margin-top: 10px;
+            }
+
+            #startBtn {
+                margin-top: 20px;
+                padding: 12px 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="startScreen">
+        <h1>Man vs tRUCK</h1>
+        <p class="subtitle">⚡ ELIGE TU JUGADOR ⚡</p>
+        
+        <div id="characterSelect">
+            <div class="character-card" id="selectRonaldo">
+                <div class="character-preview ronaldo">
+                    <div class="jersey portugal">
+                        <div class="number">7</div>
+                    </div>
+                </div>
+                <h3>CRISTIANO</h3>
+                <p class="team">PORTUGAL</p>
+            </div>
+            
+            <div class="character-card" id="selectMessi">
+                <div class="character-preview messi">
+                    <div class="jersey argentina">
+                        <div class="number">10</div>
+                    </div>
+                </div>
+                <h3>MESSI</h3>
+                <p class="team">ARGENTINA</p>
+            </div>
+
+            <div class="character-card" id="selectMbappe">
+                <div class="character-preview mbappe">
+                    <div class="jersey france">
+                        <div class="number">10</div>
+                    </div>
+                </div>
+                <h3>MBAPPÉ</h3>
+                <p class="team">FRANCIA</p>
+            </div>
+
+            <div class="character-card" id="selectNeymar">
+                <div class="character-preview neymar">
+                    <div class="jersey brazil">
+                        <div class="number">10</div>
+                    </div>
+                </div>
+                <h3>NEYMAR</h3>
+                <p class="team">BRASIL</p>
+            </div>
+
+            <div class="character-card" id="selectMaradona">
+                <div class="character-preview maradona">
+                    <div class="jersey argentina">
+                        <div class="number">10</div>
+                    </div>
+                </div>
+                <h3>MARADONA</h3>
+                <p class="team">ARGENTINA</p>
+            </div>
+
+            <div class="character-card" id="selectJulian">
+                <div class="character-preview julian">
+                    <div class="jersey atletico">
+                        <div class="number">19</div>
+                    </div>
+                </div>
+                <h3>JULIÁN</h3>
+                <p class="team">ATLÉTICO</p>
+            </div>
+        </div>
+        
+        <p class="creator">creado por isabella torres</p>
+        <button id="startBtn" style="display: none;">GO!</button>
+    </div>
+
+    <div id="hud">
+        <span id="scoreValue">0</span>
+    </div>
+
+    <div id="trophyCounter">
+        🏆 <span id="trophyValue">0</span>
+    </div>
+
+    <div id="speedometer">
+        <span id="speedValue">0</span>
+    </div>
+
+    <button id="pauseBtn">⏸</button>
+
+    <div id="pauseScreen">
+        <h2>PAUSA</h2>
+        <button id="resumeBtn">CONTINUAR</button>
+        <button id="quitBtn">SALIR</button>
+    </div>
+
+    <div id="gameOver">
+        <h2>CRASH!</h2>
+        <p>PUNTOS: <span id="finalScore">0</span></p>
+        <p class="trophies">🏆 COPAS: <span id="finalTrophies">0</span></p>
+        <p>MAX: <span id="finalSpeed">0</span> KM/H</p>
+        <button id="restartBtn">RETRY</button>
+    </div>
+
+    <!-- Controles táctiles para móviles (tamaño mediano) -->
+    <div id="mobileControls">
+        <button id="btnLeft" class="mobile-btn">◀</button>
+        <div class="vertical-controls">
+            <button id="btnJump" class="mobile-btn jump-btn">⬆</button>
+            <button id="btnCrouch" class="mobile-btn crouch-btn">⬇</button>
+        </div>
+        <button id="btnRight" class="mobile-btn">▶</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        let scene, camera, renderer;
+        let player, trucks = [];
+        let gameRunning = false;
+        let gamePaused = false;
+        let score = 0;
+        let trophies = 0;
+        let worldCupTrophies = [];
+        let roadSegments = [];
+        let currentLane = 1;
+        const lanes = [-3, -1, 1, 3];
+        let selectedCharacter = null; // 'ronaldo' o 'messi'
+        
+        // Sistema de salto
+        let isJumping = false;
+        let jumpVelocity = 0;
+        let jumpHeight = 0;
+        const jumpPower = 0.35;
+        const gravity = 0.02;
+        const maxJumpHeight = 4;
+        
+        // Sistema de agacharse
+        let isCrouching = false;
+        let crouchHeight = 0;
+        const crouchSpeed = 0.3;
+        const maxCrouchHeight = -1.5; // Baja 1.5 unidades
+        
+        // VELOCIDAD MÁS LENTA
+        let gameSpeed = 0.15; // Bajado de 0.3 a 0.15
+        let baseSpeed = 0.15;
+        let maxSpeed = 2.5; // Bajado de 5.0 a 2.5
+        let speedMultiplier = 1;
+        let maxSpeedReached = 0;
+        
+        const startScreen = document.getElementById('startScreen');
+        const startBtn = document.getElementById('startBtn');
+        const selectRonaldo = document.getElementById('selectRonaldo');
+        const selectMessi = document.getElementById('selectMessi');
+        const selectMbappe = document.getElementById('selectMbappe');
+        const selectNeymar = document.getElementById('selectNeymar');
+        const selectMaradona = document.getElementById('selectMaradona');
+        const selectJulian = document.getElementById('selectJulian');
+        const gameOverDiv = document.getElementById('gameOver');
+        const restartBtn = document.getElementById('restartBtn');
+        const scoreValue = document.getElementById('scoreValue');
+        const trophyValue = document.getElementById('trophyValue');
+        const speedValue = document.getElementById('speedValue');
+        const finalScore = document.getElementById('finalScore');
+        const finalTrophies = document.getElementById('finalTrophies');
+        const finalSpeed = document.getElementById('finalSpeed');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const pauseScreen = document.getElementById('pauseScreen');
+        const resumeBtn = document.getElementById('resumeBtn');
+        const quitBtn = document.getElementById('quitBtn');
+
+        // Selección de personaje
+        selectRonaldo.addEventListener('click', () => {
+            selectedCharacter = 'ronaldo';
+            selectRonaldo.classList.add('selected');
+            selectMessi.classList.remove('selected');
+            selectMbappe.classList.remove('selected');
+            selectNeymar.classList.remove('selected');
+            selectMaradona.classList.remove('selected');
+            selectJulian.classList.remove('selected');
+            startBtn.style.display = 'block';
+        });
+
+        selectMessi.addEventListener('click', () => {
+            selectedCharacter = 'messi';
+            selectMessi.classList.add('selected');
+            selectRonaldo.classList.remove('selected');
+            selectMbappe.classList.remove('selected');
+            selectNeymar.classList.remove('selected');
+            selectMaradona.classList.remove('selected');
+            selectJulian.classList.remove('selected');
+            startBtn.style.display = 'block';
+        });
+
+        selectMbappe.addEventListener('click', () => {
+            selectedCharacter = 'mbappe';
+            selectMbappe.classList.add('selected');
+            selectRonaldo.classList.remove('selected');
+            selectMessi.classList.remove('selected');
+            selectNeymar.classList.remove('selected');
+            selectMaradona.classList.remove('selected');
+            selectJulian.classList.remove('selected');
+            startBtn.style.display = 'block';
+        });
+
+        selectNeymar.addEventListener('click', () => {
+            selectedCharacter = 'neymar';
+            selectNeymar.classList.add('selected');
+            selectRonaldo.classList.remove('selected');
+            selectMessi.classList.remove('selected');
+            selectMbappe.classList.remove('selected');
+            selectMaradona.classList.remove('selected');
+            selectJulian.classList.remove('selected');
+            startBtn.style.display = 'block';
+        });
+
+        selectMaradona.addEventListener('click', () => {
+            selectedCharacter = 'maradona';
+            selectMaradona.classList.add('selected');
+            selectRonaldo.classList.remove('selected');
+            selectMessi.classList.remove('selected');
+            selectMbappe.classList.remove('selected');
+            selectNeymar.classList.remove('selected');
+            selectJulian.classList.remove('selected');
+            startBtn.style.display = 'block';
+        });
+
+        selectJulian.addEventListener('click', () => {
+            selectedCharacter = 'julian';
+            selectJulian.classList.add('selected');
+            selectRonaldo.classList.remove('selected');
+            selectMessi.classList.remove('selected');
+            selectMbappe.classList.remove('selected');
+            selectNeymar.classList.remove('selected');
+            selectMaradona.classList.remove('selected');
+            startBtn.style.display = 'block';
+        });
+
+        // GEOMETRÍAS Y MATERIALES COMPARTIDOS (optimización)
+        const sharedGeometries = {};
+        const sharedMaterials = {};
+
+        function getSharedGeometry(type, ...params) {
+            const key = `${type}_${params.join('_')}`;
+            if (!sharedGeometries[key]) {
+                switch(type) {
+                    case 'box':
+                        sharedGeometries[key] = new THREE.BoxGeometry(...params);
+                        break;
+                    case 'cylinder':
+                        sharedGeometries[key] = new THREE.CylinderGeometry(...params);
+                        break;
+                    case 'sphere':
+                        sharedGeometries[key] = new THREE.SphereGeometry(...params);
+                        break;
+                    case 'plane':
+                        sharedGeometries[key] = new THREE.PlaneGeometry(...params);
+                        break;
+                    case 'torus':
+                        sharedGeometries[key] = new THREE.TorusGeometry(...params);
+                        break;
+                }
+            }
+            return sharedGeometries[key];
+        }
+
+        function getSharedMaterial(color) {
+            if (!sharedMaterials[color]) {
+                sharedMaterials[color] = new THREE.MeshBasicMaterial({ color: color });
+            }
+            return sharedMaterials[color];
+        }
+
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB);
+            scene.fog = new THREE.Fog(0x87CEEB, 5, 60);
+
+            camera = new THREE.PerspectiveCamera(
+                90,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                300
+            );
+            camera.position.set(0, 6, 10);
+            camera.lookAt(0, 0, -8);
+
+            // Renderer OPTIMIZADO para máximo rendimiento
+            renderer = new THREE.WebGLRenderer({
+                canvas: document.getElementById('gameCanvas'),
+                antialias: false, // Desactivado para mejor FPS
+                alpha: false,
+                powerPreference: 'high-performance',
+                stencil: false, // No necesitamos stencil buffer
+                depth: true
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Límite 2x para móviles
+            
+            // Sin sombras para mejor rendimiento
+            renderer.shadowMap.enabled = false;
+
+            // Luz simple y eficiente
+            const ambientLight = new THREE.AmbientLight(0xffffff, 1);
+            scene.add(ambientLight);
+
+            createEnvironment();
+            // createPlayerOnMotorcycle(); // MOVIDO: Se crea después de seleccionar personaje
+            createRoad();
+
+            window.addEventListener('resize', onWindowResize, false);
+        }
+
+        function createEnvironment() {
+            // Cielo minimalista y eficiente
+            const skyGeo = getSharedGeometry('sphere', 250, 6, 6); // Reducido de 8x8 a 6x6
+            const skyMat = getSharedMaterial(0x87CEEB);
+            skyMat.side = THREE.BackSide;
+            scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+            // Césped simple y optimizado
+            const grassMat = getSharedMaterial(0x2d5016);
+            const grassGeo = getSharedGeometry('plane', 25, 200);
+
+            const grassL = new THREE.Mesh(grassGeo, grassMat);
+            grassL.rotation.x = -Math.PI / 2;
+            grassL.position.set(-15, 0, -70);
+            scene.add(grassL);
+
+            const grassR = new THREE.Mesh(grassGeo, grassMat);
+            grassR.rotation.x = -Math.PI / 2;
+            grassR.position.set(15, 0, -70);
+            scene.add(grassR);
+        }
+
+        function createRoad() {
+            const roadW = 10;
+            const segLen = 4;
+            
+            // Geometrías compartidas para toda la carretera
+            const roadGeo = getSharedGeometry('plane', roadW, segLen);
+            const roadMat = getSharedMaterial(0x2a2a2a);
+            const lineGeo = getSharedGeometry('plane', 0.3, 2.5);
+            const lineMat = getSharedMaterial(0xffff00);
+            
+            for (let i = 0; i < 50; i++) { // Reducido de 60 a 50 para mejor rendimiento
+                const seg = new THREE.Mesh(roadGeo, roadMat);
+                seg.rotation.x = -Math.PI / 2;
+                seg.position.z = -i * segLen;
+                scene.add(seg);
+                roadSegments.push(seg);
+                
+                if (i % 2 === 0) {
+                    const line = new THREE.Mesh(lineGeo, lineMat);
+                    line.rotation.x = -Math.PI / 2;
+                    line.position.set(0, 0.01, -i * segLen);
+                    scene.add(line);
+                }
+            }
+        }
+
+        function createPlayerOnMotorcycle() {
+            player = new THREE.Group();
+            
+            // MOTO
+            const motorcycle = new THREE.Group();
+            
+            // Cuerpo de la moto (negro)
+            const bodyGeo = new THREE.BoxGeometry(0.6, 0.4, 1.4);
+            const bodyMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            body.position.set(0, 0.7, 0);
+            motorcycle.add(body);
+            
+            // Tanque (negro brillante)
+            const tankGeo = new THREE.BoxGeometry(0.5, 0.3, 0.8);
+            const tankMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            const tank = new THREE.Mesh(tankGeo, tankMat);
+            tank.position.set(0, 1.0, -0.2);
+            motorcycle.add(tank);
+            
+            // Manillar
+            const handleGeo = new THREE.BoxGeometry(1.0, 0.1, 0.1);
+            const handleMat = new THREE.MeshBasicMaterial({ color: 0x333333 });
+            const handle = new THREE.Mesh(handleGeo, handleMat);
+            handle.position.set(0, 1.1, -0.5);
+            motorcycle.add(handle);
+            
+            // Rueda delantera
+            const wheelFrontGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.2, 8);
+            const wheelMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            const wheelFront = new THREE.Mesh(wheelFrontGeo, wheelMat);
+            wheelFront.rotation.z = Math.PI / 2;
+            wheelFront.position.set(0, 0.35, -0.7);
+            motorcycle.add(wheelFront);
+            
+            // Rueda trasera
+            const wheelBackGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.2, 8);
+            const wheelBack = new THREE.Mesh(wheelBackGeo, wheelMat);
+            wheelBack.rotation.z = Math.PI / 2;
+            wheelBack.position.set(0, 0.4, 0.6);
+            motorcycle.add(wheelBack);
+            
+            // Escape
+            const exhaustGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.6, 6);
+            const exhaustMat = new THREE.MeshBasicMaterial({ color: 0x444444 });
+            const exhaust = new THREE.Mesh(exhaustGeo, exhaustMat);
+            exhaust.rotation.x = Math.PI / 2;
+            exhaust.position.set(0.3, 0.5, 0.7);
+            motorcycle.add(exhaust);
+            
+            // Faro delantero (amarillo brillante)
+            const headlightGeo = new THREE.SphereGeometry(0.12, 6, 6);
+            const headlightMat = new THREE.MeshBasicMaterial({ 
+                color: 0xffff00,
+                emissive: 0xffff00
+            });
+            const headlight = new THREE.Mesh(headlightGeo, headlightMat);
+            headlight.position.set(0, 0.9, -0.8);
+            motorcycle.add(headlight);
+            
+            player.add(motorcycle);
+            
+            // JUGADOR (MESSI O RONALDO)
+            const rider = new THREE.Group();
+            
+            // Determinar colores según el personaje seleccionado
+            let jerseyColor, pantsColor, numberColor, shoesColor, number, skinColor;
+            
+            if (selectedCharacter === 'ronaldo') {
+                // RONALDO - CAMISETA PORTUGAL
+                jerseyColor = 0xd60013; // Rojo Portugal
+                pantsColor = 0xd60013; // Rojo Portugal
+                numberColor = 0xffd700; // Dorado
+                shoesColor = 0x006600; // Verde
+                number = '7';
+                skinColor = 0xf4c2a0; // Piel clara bronceada
+            } else if (selectedCharacter === 'messi') {
+                // MESSI - CAMISETA ARGENTINA
+                jerseyColor = 0x5dade2; // Azul celeste de Argentina
+                pantsColor = 0xffffff; // Blanco
+                numberColor = 0xffffff; // Blanco
+                shoesColor = 0xff0000; // Rojo
+                number = '10';
+                skinColor = 0xf4c2a0; // Piel clara bronceada
+            } else if (selectedCharacter === 'mbappe') {
+                // MBAPPÉ - CAMISETA FRANCIA
+                jerseyColor = 0x0055a4; // Azul oscuro de Francia
+                pantsColor = 0x0055a4; // Azul oscuro
+                numberColor = 0xffffff; // Blanco
+                shoesColor = 0xff0000; // Rojo
+                number = '10';
+                skinColor = 0x8b5a3c; // Piel negra/morena
+            } else if (selectedCharacter === 'neymar') {
+                // NEYMAR - CAMISETA BRASIL
+                jerseyColor = 0xffdf00; // Amarillo Brasil
+                pantsColor = 0x0055a4; // Azul Brasil
+                numberColor = 0x009c3b; // Verde Brasil
+                shoesColor = 0xffffff; // Blanco
+                number = '10';
+                skinColor = 0xa0683c; // Piel morena más oscura
+            } else if (selectedCharacter === 'maradona') {
+                // MARADONA - CAMISETA ARGENTINA
+                jerseyColor = 0x5dade2; // Azul celeste de Argentina
+                pantsColor = 0x000000; // Negro (como usaba Diego)
+                numberColor = 0xffffff; // Blanco
+                shoesColor = 0x000000; // Negro
+                number = '10';
+                skinColor = 0xe0b08a; // Piel clara latina
+            } else if (selectedCharacter === 'julian') {
+                // JULIÁN ÁLVAREZ - CAMISETA ATLÉTICO MADRID
+                jerseyColor = 0xce3524; // Rojo Atlético
+                pantsColor = 0x0055a4; // Azul marino
+                numberColor = 0xffffff; // Blanco
+                shoesColor = 0xce3524; // Rojo
+                number = '19'; // La Araña usa el 19 en el Atleti
+                skinColor = 0xf0c4a0; // Piel clara rosada
+            }
+            
+            // Piernas
+            const legMat = new THREE.MeshBasicMaterial({ color: pantsColor });
+            const legGeo = new THREE.BoxGeometry(0.2, 0.7, 0.2);
+            
+            const legL = new THREE.Mesh(legGeo, legMat);
+            legL.position.set(-0.15, 1.15, 0);
+            legL.rotation.x = 0.3;
+            rider.add(legL);
+            
+            const legR = new THREE.Mesh(legGeo, legMat);
+            legR.position.set(0.15, 1.15, 0);
+            legR.rotation.x = 0.3;
+            rider.add(legR);
+            
+            // Zapatos
+            const shoeMat = new THREE.MeshBasicMaterial({ color: shoesColor });
+            const shoeGeo = new THREE.BoxGeometry(0.22, 0.15, 0.3);
+            
+            const shoeL = new THREE.Mesh(shoeGeo, shoeMat);
+            shoeL.position.set(-0.15, 0.85, 0.15);
+            rider.add(shoeL);
+            
+            const shoeR = new THREE.Mesh(shoeGeo, shoeMat);
+            shoeR.position.set(0.15, 0.85, 0.15);
+            rider.add(shoeR);
+            
+            // CAMISETA
+            const jerseyGeo = new THREE.BoxGeometry(0.6, 0.8, 0.3);
+            const jerseyMat = new THREE.MeshBasicMaterial({ 
+                color: jerseyColor,
+                side: THREE.FrontSide
+            });
+            const jersey = new THREE.Mesh(jerseyGeo, jerseyMat);
+            jersey.position.set(0, 1.85, 0.05);
+            rider.add(jersey);
+            
+            // Detalles según personaje
+            if (selectedCharacter === 'ronaldo') {
+                // Detalles verdes de Portugal
+                const detailMat = new THREE.MeshBasicMaterial({ color: 0x006600 });
+                
+                // Línea verde en el cuello
+                const collarGeo = new THREE.BoxGeometry(0.62, 0.1, 0.32);
+                const collar = new THREE.Mesh(collarGeo, detailMat);
+                collar.position.set(0, 2.2, 0.05);
+                rider.add(collar);
+                
+                // Detalles verdes en mangas
+                const sleeveGeo = new THREE.BoxGeometry(0.08, 0.62, 0.16);
+                const sleeveL = new THREE.Mesh(sleeveGeo, detailMat);
+                sleeveL.position.set(-0.42, 1.85, 0.05);
+                rider.add(sleeveL);
+                
+                const sleeveR = new THREE.Mesh(sleeveGeo, detailMat);
+                sleeveR.position.set(0.42, 1.85, 0.05);
+                rider.add(sleeveR);
+            } else if (selectedCharacter === 'messi') {
+                // Franjas blancas (Argentina)
+                const stripeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                const stripeGeo = new THREE.BoxGeometry(0.62, 0.08, 0.32);
+                
+                const stripe1 = new THREE.Mesh(stripeGeo, stripeMat);
+                stripe1.position.set(0, 2.0, 0.05);
+                rider.add(stripe1);
+                
+                const stripe2 = new THREE.Mesh(stripeGeo, stripeMat);
+                stripe2.position.set(0, 1.7, 0.05);
+                rider.add(stripe2);
+            } else if (selectedCharacter === 'mbappe') {
+                // Detalles rojos de Francia
+                const detailMat = new THREE.MeshBasicMaterial({ color: 0xef4135 });
+                
+                // Línea roja en el cuello
+                const collarGeo = new THREE.BoxGeometry(0.62, 0.08, 0.32);
+                const collar = new THREE.Mesh(collarGeo, detailMat);
+                collar.position.set(0, 2.2, 0.05);
+                rider.add(collar);
+                
+                // Línea roja en mangas
+                const sleeveGeo = new THREE.BoxGeometry(0.08, 0.62, 0.16);
+                const sleeveL = new THREE.Mesh(sleeveGeo, detailMat);
+                sleeveL.position.set(-0.42, 1.85, 0.05);
+                rider.add(sleeveL);
+                
+                const sleeveR = new THREE.Mesh(sleeveGeo, detailMat);
+                sleeveR.position.set(0.42, 1.85, 0.05);
+                rider.add(sleeveR);
+            } else if (selectedCharacter === 'neymar') {
+                // Detalles verdes de Brasil
+                const detailMat = new THREE.MeshBasicMaterial({ color: 0x009c3b });
+                
+                // Línea verde en el cuello
+                const collarGeo = new THREE.BoxGeometry(0.62, 0.1, 0.32);
+                const collar = new THREE.Mesh(collarGeo, detailMat);
+                collar.position.set(0, 2.2, 0.05);
+                rider.add(collar);
+                
+                // Detalles verdes en los costados
+                const sideGeo = new THREE.BoxGeometry(0.08, 0.8, 0.32);
+                const sideL = new THREE.Mesh(sideGeo, detailMat);
+                sideL.position.set(-0.34, 1.85, 0.05);
+                rider.add(sideL);
+                
+                const sideR = new THREE.Mesh(sideGeo, detailMat);
+                sideR.position.set(0.34, 1.85, 0.05);
+                rider.add(sideR);
+            } else if (selectedCharacter === 'maradona') {
+                // Franjas blancas (Argentina - igual que Messi)
+                const stripeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                const stripeGeo = new THREE.BoxGeometry(0.62, 0.08, 0.32);
+                
+                const stripe1 = new THREE.Mesh(stripeGeo, stripeMat);
+                stripe1.position.set(0, 2.0, 0.05);
+                rider.add(stripe1);
+                
+                const stripe2 = new THREE.Mesh(stripeGeo, stripeMat);
+                stripe2.position.set(0, 1.7, 0.05);
+                rider.add(stripe2);
+            } else if (selectedCharacter === 'julian') {
+                // Detalles blancos del Atlético
+                const detailMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                
+                // Línea blanca en el hombro izquierdo
+                const shoulderGeo = new THREE.BoxGeometry(0.16, 0.08, 0.32);
+                const shoulderL = new THREE.Mesh(shoulderGeo, detailMat);
+                shoulderL.position.set(-0.3, 2.15, 0.05);
+                rider.add(shoulderL);
+                
+                // Detalles azules en los costados
+                const blueMat = new THREE.MeshBasicMaterial({ color: 0x0055a4 });
+                const sideGeo = new THREE.BoxGeometry(0.08, 0.8, 0.32);
+                const sideR = new THREE.Mesh(sideGeo, blueMat);
+                sideR.position.set(0.34, 1.85, 0.05);
+                rider.add(sideR);
+            }
+            
+            // NÚMERO EN LA ESPALDA
+            const numberMat = new THREE.MeshBasicMaterial({ color: numberColor });
+            
+            if (number === '7') {
+                // Número 7 de Ronaldo
+                const num7VertGeo = new THREE.BoxGeometry(0.08, 0.35, 0.02);
+                const num7Vert = new THREE.Mesh(num7VertGeo, numberMat);
+                num7Vert.position.set(0, 1.85, -0.12);
+                rider.add(num7Vert);
+                
+                const num7HorGeo = new THREE.BoxGeometry(0.25, 0.08, 0.02);
+                const num7Hor = new THREE.Mesh(num7HorGeo, numberMat);
+                num7Hor.position.set(0.08, 2.0, -0.12);
+                rider.add(num7Hor);
+                
+                const num7DiagGeo = new THREE.BoxGeometry(0.08, 0.3, 0.02);
+                const num7Diag = new THREE.Mesh(num7DiagGeo, numberMat);
+                num7Diag.position.set(0.05, 1.75, -0.12);
+                num7Diag.rotation.z = -0.4;
+                rider.add(num7Diag);
+            } else if (number === '19') {
+                // Número 19 de Julián
+                // El "1"
+                const num1Geo = new THREE.BoxGeometry(0.08, 0.4, 0.02);
+                const num1 = new THREE.Mesh(num1Geo, numberMat);
+                num1.position.set(-0.12, 1.85, -0.12);
+                rider.add(num1);
+                
+                // El "9"
+                const num9TopGeo = new THREE.TorusGeometry(0.15, 0.05, 6, 8);
+                const num9Top = new THREE.Mesh(num9TopGeo, numberMat);
+                num9Top.position.set(0.12, 1.95, -0.12);
+                rider.add(num9Top);
+                
+                const num9VertGeo = new THREE.BoxGeometry(0.08, 0.25, 0.02);
+                const num9Vert = new THREE.Mesh(num9VertGeo, numberMat);
+                num9Vert.position.set(0.2, 1.72, -0.12);
+                rider.add(num9Vert);
+            } else if (number === '9') {
+                // Número 9
+                const num9Geo = new THREE.TorusGeometry(0.15, 0.05, 6, 8);
+                const num9Top = new THREE.Mesh(num9Geo, numberMat);
+                num9Top.position.set(0, 1.95, -0.12);
+                rider.add(num9Top);
+                
+                const num9VertGeo = new THREE.BoxGeometry(0.08, 0.25, 0.02);
+                const num9Vert = new THREE.Mesh(num9VertGeo, numberMat);
+                num9Vert.position.set(0.08, 1.72, -0.12);
+                rider.add(num9Vert);
+            } else {
+                // Número 10 (Messi, Mbappé, Neymar, Maradona)
+                // El "1"
+                const num1Geo = new THREE.BoxGeometry(0.08, 0.4, 0.02);
+                const num1 = new THREE.Mesh(num1Geo, numberMat);
+                num1.position.set(-0.12, 1.85, -0.12);
+                rider.add(num1);
+                
+                // El "0"
+                const num0Geo = new THREE.TorusGeometry(0.15, 0.05, 6, 8);
+                const num0 = new THREE.Mesh(num0Geo, numberMat);
+                num0.position.set(0.12, 1.85, -0.12);
+                rider.add(num0);
+            }
+            
+            // Brazos
+            const armGeo = new THREE.BoxGeometry(0.15, 0.6, 0.15);
+            const armMat = new THREE.MeshBasicMaterial({ 
+                color: jerseyColor,
+                side: THREE.FrontSide
+            });
+            
+            const armL = new THREE.Mesh(armGeo, armMat);
+            armL.position.set(-0.38, 1.8, 0.05);
+            armL.rotation.z = 0.5;
+            armL.rotation.x = 0.3;
+            rider.add(armL);
+            
+            const armR = new THREE.Mesh(armGeo, armMat);
+            armR.position.set(0.38, 1.8, 0.05);
+            armR.rotation.z = -0.5;
+            armR.rotation.x = 0.3;
+            rider.add(armR);
+            
+            // Manos
+            const handMat = new THREE.MeshBasicMaterial({ color: skinColor });
+            const handGeo = new THREE.BoxGeometry(0.12, 0.12, 0.12);
+            
+            const handL = new THREE.Mesh(handGeo, handMat);
+            handL.position.set(-0.55, 1.5, -0.3);
+            rider.add(handL);
+            
+            const handR = new THREE.Mesh(handGeo, handMat);
+            handR.position.set(0.55, 1.5, -0.3);
+            rider.add(handR);
+            
+            // Cuello
+            const neckGeo = new THREE.BoxGeometry(0.15, 0.15, 0.15);
+            const neckMat = new THREE.MeshBasicMaterial({ color: skinColor });
+            const neck = new THREE.Mesh(neckGeo, neckMat);
+            neck.position.set(0, 2.35, 0.05);
+            rider.add(neck);
+            
+            // Cabeza
+            const headGeo = new THREE.BoxGeometry(0.35, 0.35, 0.35);
+            const headMat = new THREE.MeshBasicMaterial({ color: skinColor });
+            const head = new THREE.Mesh(headGeo, headMat);
+            head.position.set(0, 2.6, 0.05);
+            rider.add(head);
+            
+            // Cabello (diferente según personaje)
+            const hairGeo = new THREE.BoxGeometry(0.37, 0.15, 0.37);
+            let hairColor;
+            if (selectedCharacter === 'messi') {
+                hairColor = 0x2c1810; // Castaño oscuro
+            } else if (selectedCharacter === 'mbappe') {
+                hairColor = 0x0a0a0a; // Negro muy oscuro
+            } else if (selectedCharacter === 'neymar') {
+                hairColor = 0x8b6914; // Castaño dorado (rubio oscuro)
+            } else if (selectedCharacter === 'maradona') {
+                hairColor = 0x000000; // Negro azabache (pelo rizado de Diego)
+            } else if (selectedCharacter === 'julian') {
+                hairColor = 0x2a1f1a; // Castaño oscuro casi negro (rulos)
+            } else {
+                hairColor = 0x1a0f0a; // Negro Ronaldo
+            }
+            const hairMat = new THREE.MeshBasicMaterial({ color: hairColor });
+            const hair = new THREE.Mesh(hairGeo, hairMat);
+            hair.position.set(0, 2.75, 0.05);
+            rider.add(hair);
+            
+            player.add(rider);
+            
+            player.position.set(lanes[currentLane], 0, 7);
+            scene.add(player);
+        }
+
+        function createWorldCupTrophy() {
+            const trophy = new THREE.Group();
+            
+            // Material dorado compartido
+            const goldMat = new THREE.MeshBasicMaterial({ 
+                color: 0xffd700,
+                emissive: 0xffaa00
+            });
+            
+            // Base de la copa
+            const baseGeo = getSharedGeometry('cylinder', 0.3, 0.35, 0.2, 6);
+            const base = new THREE.Mesh(baseGeo, goldMat);
+            base.position.y = 0.1;
+            trophy.add(base);
+            
+            // Tallo de la copa
+            const stemGeo = getSharedGeometry('cylinder', 0.15, 0.15, 0.4, 6);
+            const stem = new THREE.Mesh(stemGeo, goldMat);
+            stem.position.y = 0.4;
+            trophy.add(stem);
+            
+            // Copa superior
+            const cupGeo = getSharedGeometry('cylinder', 0.35, 0.2, 0.5, 6);
+            const cup = new THREE.Mesh(cupGeo, goldMat);
+            cup.position.y = 0.85;
+            trophy.add(cup);
+            
+            // Asas de la copa
+            const handleGeo = getSharedGeometry('torus', 0.25, 0.05, 6, 6, Math.PI);
+            const handleL = new THREE.Mesh(handleGeo, goldMat);
+            handleL.rotation.z = Math.PI / 2;
+            handleL.position.set(-0.35, 0.85, 0);
+            trophy.add(handleL);
+            
+            const handleR = new THREE.Mesh(handleGeo, goldMat);
+            handleR.rotation.z = -Math.PI / 2;
+            handleR.position.set(0.35, 0.85, 0);
+            trophy.add(handleR);
+            
+            // Globo terráqueo en la cima
+            const globeGeo = getSharedGeometry('sphere', 0.15, 6, 6);
+            const globe = new THREE.Mesh(globeGeo, goldMat);
+            globe.position.y = 1.2;
+            trophy.add(globe);
+            
+            const randomLane = Math.floor(Math.random() * lanes.length);
+            trophy.position.set(lanes[randomLane], 1.5, -30);
+            trophy.userData.lane = randomLane;
+            trophy.userData.rotationSpeed = 0.05;
+            
+            worldCupTrophies.push(trophy);
+            scene.add(trophy);
+        }
+
+        function createTruck() {
+            const truck = new THREE.Group();
+            
+            const colors = [0xff0000, 0x0000ff, 0x00ff00, 0xffaa00, 0xff00ff, 0x00ffff];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Usar geometrías compartidas
+            const contGeo = getSharedGeometry('box', 2, 2, 3);
+            const contMat = getSharedMaterial(0x666666);
+            const cont = new THREE.Mesh(contGeo, contMat);
+            cont.position.set(0, 1.5, -0.8);
+            truck.add(cont);
+            
+            const cabGeo = getSharedGeometry('box', 2, 1.5, 2);
+            const cabMat = getSharedMaterial(color);
+            const cab = new THREE.Mesh(cabGeo, cabMat);
+            cab.position.set(0, 1.2, 1.5);
+            truck.add(cab);
+            
+            const lightGeo = getSharedGeometry('sphere', 0.15, 6, 6);
+            const lightMat = new THREE.MeshBasicMaterial({ 
+                color: 0xffff00,
+                emissive: 0xffff00
+            });
+            
+            const lightL = new THREE.Mesh(lightGeo, lightMat);
+            lightL.position.set(-0.7, 1.2, 2.5);
+            truck.add(lightL);
+            
+            const lightR = new THREE.Mesh(lightGeo, lightMat);
+            lightR.position.set(0.7, 1.2, 2.5);
+            truck.add(lightR);
+            
+            const wheelGeo = getSharedGeometry('cylinder', 0.4, 0.4, 0.3, 6);
+            const wheelMat = getSharedMaterial(0x000000);
+            
+            [[-0.8, 0.4, 2], [0.8, 0.4, 2], [-0.8, 0.4, -2], [0.8, 0.4, -2]].forEach(pos => {
+                const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+                wheel.rotation.z = Math.PI / 2;
+                wheel.position.set(...pos);
+                truck.add(wheel);
+            });
+            
+            const randomLane = Math.floor(Math.random() * lanes.length);
+            truck.position.set(lanes[randomLane], 0, -35);
+            truck.userData.lane = randomLane;
+            
+            trucks.push(truck);
+            scene.add(truck);
+        }
+
+        function updateTrucks() {
+            trucks.forEach((truck, index) => {
+                truck.position.z += gameSpeed * speedMultiplier;
+                
+                if (truck.position.z > 4 && truck.position.z < 10) {
+                    if (truck.userData.lane === currentLane) {
+                        // Si está saltando alto, esquiva por arriba
+                        // Si está agachado, esquiva por abajo
+                        const jumpingHigh = isJumping && jumpHeight >= 2.5;
+                        const crouchingLow = isCrouching && crouchHeight <= -1.0;
+                        
+                        if (!jumpingHigh && !crouchingLow) {
+                            gameOver();
+                        }
+                    }
+                }
+                
+                if (truck.position.z > 18) {
+                    scene.remove(truck);
+                    trucks.splice(index, 1);
+                    score += 15;
+                    scoreValue.textContent = score;
+                    
+                    // Velocidad aumenta MÁS LENTO
+                    speedMultiplier = Math.min(1 + (score / 60), maxSpeed / baseSpeed); // Cambio de 30 a 60
+                }
+            });
+        }
+
+        function updateTrophies() {
+            worldCupTrophies.forEach((trophy, index) => {
+                // Mover la copa hacia el jugador
+                trophy.position.z += gameSpeed * speedMultiplier;
+                
+                // Rotación animada
+                trophy.rotation.y += trophy.userData.rotationSpeed;
+                
+                // Detectar recolección (área MÁS GRANDE)
+                const distance = Math.abs(trophy.position.x - player.position.x);
+                const zDistance = Math.abs(trophy.position.z - player.position.z);
+                
+                if (distance < 1.5 && zDistance < 3) { // Aumentado de 1 y 2 a 1.5 y 3
+                    // ¡Copa recolectada!
+                    scene.remove(trophy);
+                    worldCupTrophies.splice(index, 1);
+                    trophies++;
+                    trophyValue.textContent = trophies;
+                    score += 50; // Bonus de puntos por copa
+                    scoreValue.textContent = score;
+                }
+                
+                // Eliminar si pasa de largo
+                if (trophy.position.z > 18) {
+                    scene.remove(trophy);
+                    worldCupTrophies.splice(index, 1);
+                }
+            });
+        }
+
+        // Sistema de salto
+        function updateJump() {
+            if (isJumping) {
+                jumpVelocity -= gravity;
+                jumpHeight += jumpVelocity;
+                
+                // Aterrizar
+                if (jumpHeight <= 0) {
+                    jumpHeight = 0;
+                    jumpVelocity = 0;
+                    isJumping = false;
+                }
+                
+                player.position.y = jumpHeight + crouchHeight;
+            }
+        }
+
+        function jump() {
+            if (!isJumping && !isCrouching && gameRunning) {
+                isJumping = true;
+                jumpVelocity = jumpPower;
+            }
+        }
+
+        // Sistema de agacharse
+        function updateCrouch() {
+            if (isCrouching) {
+                // Agacharse gradualmente
+                if (crouchHeight > maxCrouchHeight) {
+                    crouchHeight -= crouchSpeed;
+                    if (crouchHeight < maxCrouchHeight) {
+                        crouchHeight = maxCrouchHeight;
+                    }
+                }
+            } else {
+                // Levantarse gradualmente
+                if (crouchHeight < 0) {
+                    crouchHeight += crouchSpeed;
+                    if (crouchHeight > 0) {
+                        crouchHeight = 0;
+                    }
+                }
+            }
+            
+            // Aplicar altura solo si no está saltando
+            if (!isJumping) {
+                player.position.y = crouchHeight;
+            }
+        }
+
+        function startCrouch() {
+            if (!isJumping && gameRunning) {
+                isCrouching = true;
+            }
+        }
+
+        function stopCrouch() {
+            isCrouching = false;
+        }
+
+        function updateRoad() {
+            roadSegments.forEach(seg => {
+                seg.position.z += gameSpeed * speedMultiplier;
+                if (seg.position.z > 15) {
+                    seg.position.z -= 240;
+                }
+            });
+        }
+
+        function updateSpeedometer() {
+            const kmh = Math.floor(speedMultiplier * 100); // Ajustado de 150 a 100
+            speedValue.textContent = kmh;
+            maxSpeedReached = Math.max(maxSpeedReached, kmh);
+            
+            const speedom = document.getElementById('speedometer');
+            if (kmh < 200) {
+                speedom.style.borderColor = '#00ff00';
+                speedom.style.color = '#00ff00';
+            } else if (kmh < 350) {
+                speedom.style.borderColor = '#ffff00';
+                speedom.style.color = '#ffff00';
+            } else if (kmh < 500) {
+                speedom.style.borderColor = '#ff8800';
+                speedom.style.color = '#ff8800';
+            } else {
+                speedom.style.borderColor = '#ff0000';
+                speedom.style.color = '#ff0000';
+            }
+        }
+
+        // Control de FPS y rendimiento
+        let lastTime = performance.now();
+        const targetFPS = 60;
+        const frameTime = 1000 / targetFPS;
+
+        function animate() {
+            if (!gameRunning || gamePaused) return;
+            
+            requestAnimationFrame(animate);
+            
+            // Limitar FPS para mejor rendimiento en móviles
+            const currentTime = performance.now();
+            const deltaTime = currentTime - lastTime;
+            
+            if (deltaTime < frameTime) return;
+            
+            lastTime = currentTime - (deltaTime % frameTime);
+            
+            updateJump();
+            updateCrouch();
+            updateTrucks();
+            updateTrophies();
+            updateRoad();
+            updateSpeedometer();
+            
+            const targetX = lanes[currentLane];
+            player.position.x += (targetX - player.position.x) * 0.2;
+            
+            renderer.render(scene, camera);
+        }
+
+        // Resize optimizado con debounce
+        let resizeTimeout;
+        function onWindowResize() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }, 150);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+            
+            // Pausar con ESC o P
+            if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+                e.preventDefault();
+                if (!gamePaused) {
+                    pauseGame();
+                } else {
+                    resumeGame();
+                }
+                return;
+            }
+            
+            if (gamePaused) return; // No permitir movimiento si está pausado
+            
+            if (e.key === 'ArrowLeft' && currentLane > 0) {
+                currentLane--;
+            } else if (e.key === 'ArrowRight' && currentLane < lanes.length - 1) {
+                currentLane++;
+            } else if (e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Spacebar') {
+                e.preventDefault();
+                jump();
+            } else if (e.key === 'ArrowDown' || e.key === 'Shift') {
+                e.preventDefault();
+                startCrouch();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (gamePaused) return;
+            if (e.key === 'ArrowDown' || e.key === 'Shift') {
+                stopCrouch();
+            }
+        });
+
+        // Soporte mejorado para swipe en todas direcciones (SOLO MÓVILES)
+        let touchStartX = 0;
+        let touchEndX = 0;
+        let touchStartY = 0;
+        let touchEndY = 0;
+        let isTouching = false;
+        
+        // Detectar si es dispositivo táctil
+        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+        // Controles con botones para móviles
+        if (isTouchDevice) {
+            const btnLeft = document.getElementById('btnLeft');
+            const btnRight = document.getElementById('btnRight');
+            const btnJump = document.getElementById('btnJump');
+            const btnCrouch = document.getElementById('btnCrouch');
+
+            if (btnLeft) {
+                btnLeft.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    if (gameRunning && currentLane > 0) {
+                        currentLane--;
+                    }
+                });
+            }
+
+            if (btnRight) {
+                btnRight.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    if (gameRunning && currentLane < lanes.length - 1) {
+                        currentLane++;
+                    }
+                });
+            }
+
+            if (btnJump) {
+                btnJump.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    jump();
+                });
+            }
+
+            if (btnCrouch) {
+                btnCrouch.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    startCrouch();
+                });
+
+                btnCrouch.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    stopCrouch();
+                });
+            }
+        }
+
+        let truckInterval;
+        function startTruckSpawning() {
+            truckInterval = setInterval(() => {
+                if (gameRunning) createTruck();
+            }, 1500); // Más lento: aumentado de 1000 a 1500ms
+            
+            setInterval(() => {
+                if (gameRunning && truckInterval) {
+                    clearInterval(truckInterval);
+                    const newInt = Math.max(600, 1500 - score * 2); // Cambio: mínimo 600ms y menos agresivo
+                    truckInterval = setInterval(() => {
+                        if (gameRunning) createTruck();
+                    }, newInt);
+                }
+            }, 5000); // Aumentado de 4000 a 5000ms
+        }
+
+        let trophyInterval;
+        function startTrophySpawning() {
+            trophyInterval = setInterval(() => {
+                if (gameRunning) createWorldCupTrophy();
+            }, 2000); // Más frecuente: bajado de 2500 a 2000ms
+        }
+
+        function startScoring() {
+            setInterval(() => {
+                if (gameRunning) {
+                    score += Math.floor(speedMultiplier * 3);
+                    scoreValue.textContent = score;
+                }
+            }, 1000);
+        }
+
+        startBtn.addEventListener('click', () => {
+            if (!selectedCharacter) {
+                alert('¡Selecciona un jugador primero!');
+                return;
+            }
+            
+            // CREAR JUGADOR CON EL PERSONAJE SELECCIONADO
+            createPlayerOnMotorcycle();
+            
+            startScreen.style.display = 'none';
+            pauseBtn.style.display = 'flex';
+            gameRunning = true;
+            gamePaused = false;
+            score = 0;
+            trophies = 0;
+            speedMultiplier = 1;
+            currentLane = 1;
+            animate();
+            startTruckSpawning();
+            startTrophySpawning();
+            startScoring();
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            if (gameRunning && !gamePaused) {
+                pauseGame();
+            }
+        });
+
+        resumeBtn.addEventListener('click', () => {
+            resumeGame();
+        });
+
+        quitBtn.addEventListener('click', () => {
+            location.reload();
+        });
+
+        function pauseGame() {
+            gamePaused = true;
+            pauseScreen.style.display = 'block';
+        }
+
+        function resumeGame() {
+            gamePaused = false;
+            pauseScreen.style.display = 'none';
+            animate();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            gamePaused = false;
+            pauseBtn.style.display = 'none';
+            pauseScreen.style.display = 'none';
+            finalScore.textContent = score;
+            finalTrophies.textContent = trophies;
+            finalSpeed.textContent = maxSpeedReached;
+            gameOverDiv.style.display = 'block';
+            
+            // Limpiar intervalos
+            if (truckInterval) clearInterval(truckInterval);
+            if (trophyInterval) clearInterval(trophyInterval);
+        }
+
+        // Limpieza de memoria al reiniciar
+        function cleanup() {
+            // Eliminar todos los objetos de la escena
+            trucks.forEach(truck => {
+                scene.remove(truck);
+            });
+            worldCupTrophies.forEach(trophy => {
+                scene.remove(trophy);
+            });
+            trucks = [];
+            worldCupTrophies = [];
+        }
+
+        restartBtn.addEventListener('click', () => {
+            location.reload();
+        });
+
+        window.addEventListener('load', () => {
+            init();
+        });
+    </script>
+</body>
+</html>
